@@ -1,9 +1,9 @@
 [project]
 name = "web-queue-worker"
 version = "0.1.0"
-description = "Add your description here"
+description = "Distributed task queue system with FastAPI, Apache ActiveMQ Artemis, and PostgreSQL using the transactional outbox pattern."
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12"
 dependencies = [
     "asyncpg>=0.31.0",
     "fastapi>=0.136.1",
@@ -11,3 +11,48 @@ dependencies = [
     "stomp-py>=8.2.0",
     "uvicorn>=0.46.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "aiosqlite>=0.19.0",
+    "testcontainers[postgres]>=3.7.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "pytest-watch>=4.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow tests",
+]
+addopts = "--strict-markers"
+
+[tool.coverage.run]
+source = ["."]
+omit = [
+    "*/tests/*",
+    "*/__init__.py",
+    "*/site-packages/*",
+    ".venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    'if __name__ == .__main__.:',
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+fail_under = 85
+precision = 2

@@ -1,0 +1,95 @@
+version: '3.9'
+
+services:
+  # PostgreSQL database
+  postgres:
+    image: postgres:16-alpine
+    container_name: web-queue-worker-db
+    environment:
+      POSTGRES_USER: webuser
+      POSTGRES_PASSWORD: webpass
+      POSTGRES_DB: webqueuedb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U webuser" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - web-queue-network
+
+  # Apache ActiveMQ Artemis message broker
+  artemis:
+    image: apache/activemq-artemis:latest-alpine
+    container_name: web-queue-worker-artemis
+    environment:
+      ARTEMIS_USER: artemisuser
+      ARTEMIS_PASSWORD: artemispass
+    ports:
+      - "61616:61616" # STOMP protocol
+      - "8161:8161" # Admin console
+    volumes:
+      - artemis_data:/var/lib/artemis-instance
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8161/admin" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - web-queue-network
+
+  # Web Queue Worker API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: web-queue-worker-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://webuser:webpass@postgres:5432/webqueuedb
+      ARTEMIS_HOST: artemis
+      ARTEMIS_PORT: 61616
+      ARTEMIS_USER: artemisuser
+      ARTEMIS_PASSWORD: artemispass
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      artemis:
+        condition: service_healthy
+    networks:
+      - web-queue-network
+    command: uv run uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+  # Test runner service (optional)
+  test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: test
+    container_name: web-queue-worker-test
+    environment:
+      DATABASE_URL: postgresql+asyncpg://webuser:webpass@postgres:5432/webqueuedb
+      ARTEMIS_HOST: artemis
+      ARTEMIS_PORT: 61616
+    depends_on:
+      postgres:
+        condition: service_healthy
+      artemis:
+        condition: service_healthy
+    networks:
+      - web-queue-network
+    # Override the entrypoint to run tests
+    entrypoint: uv run pytest tests/ --cov=. --cov-report=html:htmlcov --cov-report=term-missing -v
+
+volumes:
+  postgres_data:
+  artemis_data:
+
+networks:
+  web-queue-network:
+    driver: bridge

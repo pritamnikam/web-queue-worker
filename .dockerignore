@@ -1,0 +1,62 @@
+# .dockerignore - exclude files from Docker build context
+
+# Version control
+.git
+.gitignore
+.gitattributes
+
+# Testing and coverage
+tests/
+htmlcov/
+.coverage
+.coveragerc
+.pytest_cache/
+__pycache__/
+
+# Virtual environments
+.venv/
+venv/
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.pydevproject
+
+# Documentation
+README.md
+docs/
+*.md
+
+# Development
+.env
+.env.local
+.env.*.local
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.circleci/
+
+# Package manager
+uv.lock
+poetry.lock
+Pipfile.lock
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+wheels/
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+.DS_Store

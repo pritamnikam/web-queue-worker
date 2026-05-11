@@ -1,0 +1,27 @@
+[run]
+source = .
+omit =
+    */tests/*
+    */__init__.py
+    */site-packages/*
+    .venv/*
+    venv/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    @abstractmethod
+    @abc.abstractmethod
+    if sys.version_info
+    # pragma: no cover
+precision = 2
+skip_covered = False
+fail_under = 85
+
+[html]
+directory = htmlcov
